@@ -1,0 +1,14 @@
+# personal data – never share (only the empty folder is kept)
+userdata/*
+!userdata/.gitkeep
+
+# generated demo state
+demo/settings.json
+demo/prices.csv
+demo/Transaktionsexport_demo.csv
+demo/exports/
+
+# local / generated
+__pycache__/
+.idea/
+.claude/

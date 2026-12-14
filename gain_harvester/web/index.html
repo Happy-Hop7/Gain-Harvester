@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gain Harvester</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23059669'/%3E%3Cpath d='M8 21l5-5 4 4 7-8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+    (function () {
+      var t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("theme");
+      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M8 21l5-5 4 4 7-8"/></svg>
+    </div>
+    <div>
+      <h1>Gain Harvester</h1>
+      <p data-i18n="app_subtitle"></p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="fileChip" class="chip hidden" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+      <span id="fileName"></span>
+    </button>
+    <button id="refreshBtn" class="btn" type="button">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      <span data-i18n="refresh_prices"></span>
+    </button>
+    <div class="seg small" id="langSeg">
+      <button type="button" data-lang="de">DE</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+    <button id="themeBtn" class="icon-btn" type="button" aria-label="Theme">
+      <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- empty state / file picker -->
+  <section id="empty" class="empty hidden">
+    <label class="drop" id="drop">
+      <input type="file" accept=".csv,text/csv" id="fileInput" hidden>
+      <div class="drop-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      </div>
+      <h2 data-i18n="drop_title"></h2>
+      <p data-i18n="drop_hint"></p>
+    </label>
+    <div class="path-row">
+      <input id="pathInput" type="text" spellcheck="false" data-i18n-ph="path_placeholder">
+      <button class="btn primary" id="pathLoad" type="button" data-i18n="load"></button>
+    </div>
+    <p class="fine" data-i18n="privacy_note"></p>
+    <button class="link hidden" id="backBtn" type="button" data-i18n="back"></button>
+  </section>
+
+  <!-- main app -->
+  <section id="app" class="hidden">
+    <div class="grid-top">
+      <div class="left-col">
+      <div class="card controls">
+        <div class="seg big" id="modeSeg">
+          <button type="button" data-mode="allowance" data-i18n="mode_allowance"></button>
+          <button type="button" data-mode="gain" data-i18n="mode_gain"></button>
+          <button type="button" data-mode="withdraw" data-i18n="mode_withdraw"></button>
+        </div>
+        <div class="fields">
+          <label class="field" data-show="withdraw">
+            <span data-i18n="withdraw_target"></span>
+            <div class="input-unit"><input id="withdraw" inputmode="decimal"><em>€</em></div>
+          </label>
+          <label class="field" data-show="allowance withdraw">
+            <span data-i18n="allowance"></span>
+            <div class="input-unit"><input id="allowance" inputmode="decimal"><em>€</em></div>
+          </label>
+          <label class="field">
+            <span data-i18n="church_tax"></span>
+            <div class="input-unit select"><select id="church">
+              <option value="0" data-i18n="church_none"></option>
+              <option value="8" data-i18n="church_8"></option>
+              <option value="9" data-i18n="church_9"></option>
+            </select></div>
+          </label>
+          <label class="field" data-show="allowance withdraw">
+            <span><span data-i18n="already_used"></span> <button class="link tiny hidden" id="usedAuto" type="button" data-i18n="use_auto"></button></span>
+            <div class="input-unit"><input id="used" inputmode="decimal"><em>€</em></div>
+          </label>
+          <label class="field" data-show="gain">
+            <span data-i18n="gain_target"></span>
+            <div class="input-unit"><input id="gain" inputmode="decimal"><em>€</em></div>
+          </label>
+        </div>
+        <p class="breakdown" id="usedBreakdown"></p>
+        <p class="mode-hint" id="modeHint"></p>
+        <details class="adv">
+          <summary data-i18n="advanced"></summary>
+          <div class="fields">
+            <label class="field"><span data-i18n="tax_year"></span>
+              <div class="input-unit"><input id="year" inputmode="numeric"></div></label>
+            <label class="field"><span data-i18n="etf_exemption"></span>
+              <div class="input-unit"><input id="tfs" inputmode="decimal"><em>%</em></div></label>
+            <label class="field"><span data-i18n="fee_per_order"></span>
+              <div class="input-unit"><input id="fee" inputmode="decimal"><em>€</em></div></label>
+          </div>
+          <button class="link" id="resetManual" type="button" data-i18n="reset_manual"></button>
+        </details>
+      </div>
+
+      <div class="card pie-card">
+        <div class="pie-head">
+          <h2 data-i18n="pie_title"></h2>
+          <div class="seg small" id="pieSeg">
+            <button type="button" data-basis="proceeds" data-i18n="pie_basis_proceeds"></button>
+            <button type="button" data-basis="gain" data-i18n="pie_basis_gain"></button>
+          </div>
+        </div>
+        <div class="pie-body">
+          <div class="pie-wrap">
+            <svg id="pie" viewBox="0 0 200 200" aria-hidden="true"></svg>
+            <div class="pie-center"><span id="pieLabel"></span><strong id="pieValue"></strong><small id="pieSub"></small></div>
+          </div>
+          <ul class="pie-legend" id="pieLegend"></ul>
+        </div>
+        <p class="fine pie-hint" data-i18n="pie_hint"></p>
+      </div>
+      </div>
+
+      <div class="card meter-card">
+        <div class="meter-head">
+          <span id="meterTitle"></span>
+          <strong id="meterValue"></strong>
+        </div>
+        <div class="meter" id="meter">
+          <div class="m-used"></div><div class="m-plan"></div>
+        </div>
+        <div class="legend" id="meterLegend"></div>
+        <div class="kpis">
+          <div class="kpi"><span data-i18n="kpi_gain"></span><strong id="kpiGain"></strong><small id="kpiGainSub"></small></div>
+          <div class="kpi"><span data-i18n="kpi_taxable"></span><strong id="kpiTaxable"></strong><small id="kpiTaxableSub"></small></div>
+          <div class="kpi accent"><span data-i18n="kpi_allowance_used"></span><strong id="kpiAllow"></strong><small id="kpiAllowSub"></small></div>
+          <div class="kpi" id="kpiTaxBox"><span data-i18n="kpi_tax"></span><strong id="kpiTax"></strong><small id="kpiTaxSub"></small></div>
+        </div>
+        <div class="calc" id="calc"></div>
+      </div>
+    </div>
+
+    <div class="card orders">
+      <div class="card-head">
+        <h2 data-i18n="orders_title"></h2>
+        <span class="muted" data-i18n="orders_hint"></span>
+      </div>
+      <div id="shortWarn" class="warn hidden"></div>
+      <ol id="orderList" class="order-list"></ol>
+      <p class="orders-note" data-i18n="orders_note"></p>
+    </div>
+
+    <div class="section-head">
+      <h2 data-i18n="positions"></h2>
+      <div class="legend-inline">
+        <span><i class="sw sold"></i><span data-i18n="legend_sold"></span></span>
+        <span><i class="sw kept"></i><span data-i18n="legend_kept"></span></span>
+        <span><i class="sw loss"></i><span data-i18n="legend_loss"></span></span>
+        <span class="muted" data-i18n="legend_fifo"></span>
+      </div>
+    </div>
+    <div id="positions" class="positions"></div>
+    <aside class="disclaimer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <div>
+        <strong data-i18n="disclaimer_title"></strong>
+        <p data-i18n="disclaimer"></p>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<div id="tooltip" class="tooltip hidden"></div>
+<div id="toast" class="toast hidden"></div>
+<script src="/app.js"></script>
+</body>
+</html>
